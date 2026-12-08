@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.netlify
+.astro
+studio/node_modules
+studio/dist
