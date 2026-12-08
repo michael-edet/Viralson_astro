@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CategoryPage from "../components/CategoryPage.astro";
+import { getPosts } from "../lib/sanity.js";
+
+const posts = await getPosts("technology", 60);
+const topicCounts = posts.reduce((a, p) => ((a[p.topic] = (a[p.topic] || 0) + 1), a), {});
+const pills = [
+    { tag: "all", label: "All Tech" },
+    { tag: "ai", label: "Artificial Intelligence" },
+    { tag: "hardware", label: "Smartphones &amp; Hardware" },
+    { tag: "software", label: "Software &amp; Web" },
+    { tag: "security", label: "Cybersecurity" },
+];
+---
+<BaseLayout title="Technology & Gadgets | Viral Son" description="Exploring the next frontier of consumer hardware, machine intelligence, cloud architectures, and computational breakthroughs." active="technology">
+  <CategoryPage
+    posts={posts}
+    variant="grid"
+    hasFeatured={true}
+    header={{ badge: "Frontier Tech", badgeClass: "tech", title: "Technology &amp; Gadgets", intro: "Exploring the next frontier of consumer hardware, machine intelligence, cloud architectures, and computational breakthroughs." }}
+    pillsId="techFilterPills"
+    pills={pills}
+    featuredCta="Read Hands-on Review"
+    topicCounts={topicCounts}
+  />
+</BaseLayout>

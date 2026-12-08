@@ -1,0 +1,220 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AdSlot from "../components/AdSlot.astro";
+import { getSettings, getPosts, img, fmtDate, readTime, badgeClass } from "../lib/sanity.js";
+
+const settings = await getSettings();
+const all = await getPosts(null, 40);
+
+// --- Featured Articles: curated in Sanity (siteSettings.featuredPosts), falls back to newest 3
+const featured = (settings?.featured?.length ? settings.featured : all).filter(Boolean).slice(0, 3);
+// --- HOT STORY ticker
+const hot = settings?.hotStory || all[0];
+const hotText = settings?.heroTicker || hot?.title || "";
+// --- Latest Global News: newest 'news' posts (1 lead + 2 secondary)
+const newsPosts = all.filter((p) => p.category === "news");
+const lead = newsPosts[0] || all[0];
+const secondary = (newsPosts.length > 1 ? newsPosts.slice(1, 3) : all.filter((p) => p !== lead).slice(0, 2));
+// --- Trending Now: curated in Sanity (siteSettings.trendingPosts), falls back to newest posts
+const trending = settings?.trending?.length
+  ? settings.trending.filter((t) => t.post).map((t) => ({ ...t.post, metaLabel: t.metaLabel, metaStat: t.metaStat }))
+  : all.slice(0, 4);
+// --- Entertainment & Media: newest 3 entertainment posts
+const ent = all.filter((p) => p.category === "entertainment").slice(0, 3);
+const catLabel = (p) => p.metaLabel || p.badge || p.category;
+const stat = (p) => p.metaStat || (p.views ? `${p.views} views` : "");
+---
+<BaseLayout active="home">
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container hero-container">
+        <div class="hero-content">
+            <span class="post-category" style="margin-bottom: 1rem; font-size: 0.9rem;">Trending Right Now</span>
+            <h1 class="hero-title">Discover What's Shaping Tomorrow</h1>
+            <p class="hero-subtitle">Your premier digital destination for breaking stories, in-depth technology analyses, music releases, and thought-provoking lifestyle features.</p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="#featured" class="btn">Explore Latest Stories</a>
+                <a href="/news/" class="btn btn-outline">Browse News Hub</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80" alt="Viral Son Blogging Studio" loading="lazy">
+        </div>
+    </div>
+</section>
+
+
+<!-- Breaking News Ticker -->
+<section class="breaking-news">
+    <div class="container breaking-container">
+        <span class="breaking-label">HOT STORY</span>
+        <div class="breaking-text">
+            <a href={`/posts/${hot?.slug}/`} style="color: #ffffff; text-decoration: none;">{hotText} →</a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Posts Section -->
+<section class="featured-posts" id="featured" style="padding: 4rem 0;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <h2 class="section-title" style="margin-bottom: 0;">Featured Articles</h2>
+            <a href="/technology/" style="color: var(--primary-blue); font-weight: 600;">View All Tech →</a>
+        </div>
+
+        <div class="posts-grid">
+            {featured.map((p) => (
+            <article class="post-card">
+                <div class="post-image">
+                    <img src={img(p, 600)} alt={p.alt} loading="lazy" />
+                </div>
+                <div class="post-content">
+                    <span class={`post-category ${badgeClass(p)}`}>{p.badge || p.category}</span>
+                    <h3 class="post-title"><a href={`/posts/${p.slug}/`}>{p.title}</a></h3>
+                    <p class="post-excerpt">{p.excerpt}</p>
+                    <div class="post-meta">
+                        <span>{fmtDate(p.publishedAt)}</span>
+                        <span>{readTime(p)}</span>
+                    </div>
+                </div>
+            </article>
+            ))}
+
+            <!-- Google Ads In-Feed Sponsored Scene -->
+            <div class="infeed-grid-item">
+                <AdSlot type="infeed" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Latest News Section -->
+<section class="news" style="padding: 4rem 0; background-color: var(--white);">
+    <div class="container">
+        <h2 class="section-title">Latest Global News</h2>
+        <div class="news-container">
+            <div class="news-main">
+                {lead && (
+                <div class="news-card featured">
+                    <div class="news-image">
+                        <img src={img(lead, 600)} alt={lead.alt} loading="lazy" />
+                    </div>
+                    <div class="news-content">
+                        <span class="post-category news">{lead.badge || "Breaking News"}</span>
+                        <h3 class="news-title"><a href={`/posts/${lead.slug}/`}>{lead.title}</a></h3>
+                        <p class="news-date">{fmtDate(lead.publishedAt)} • {readTime(lead)}</p>
+                        <p style="color: var(--text-light); margin-bottom: 1.2rem;">{lead.excerpt}</p>
+                        <a href={`/posts/${lead.slug}/`} class="btn">Read Full Story</a>
+                    </div>
+                </div>
+                )}
+
+                <div class="two-col-grid">
+                    {secondary.map((p) => (
+                    <div class="news-card">
+                        <div class="news-image" style="height: 160px;">
+                            <img src={img(p, 600)} alt={p.alt} loading="lazy" />
+                        </div>
+                        <div class="news-content" style="padding: 1.2rem;">
+                            <span class={`post-category ${badgeClass(p)}`}>{p.badge || p.category}</span>
+                            <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem;"><a href={`/posts/${p.slug}/`}>{p.title}</a></h4>
+                            <p class="news-date">{fmtDate(p.publishedAt)}</p>
+                        </div>
+                    </div>
+                    ))}
+                </div>
+            </div>
+
+            <!-- News Sidebar -->
+            <aside class="news-sidebar">
+                <AdSlot type="sidebar" />
+
+                <div class="sidebar-widget">
+                    <h3 class="sidebar-title">Trending Now</h3>
+                    <ul class="trending-list">
+                        {trending.map((p) => (
+                        <li class="trending-item">
+                            <a href={`/posts/${p.slug}/`} class="trending-title">{p.title}</a>
+                            <div class="trending-meta"><span>{catLabel(p)}</span> • <span>{stat(p)}</span></div>
+                        </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <div class="sidebar-widget" style="background: var(--light-blue);">
+                    <h3 class="sidebar-title" style="border-bottom-color: var(--primary-blue);">Join Our Community</h3>
+                    <p style="font-size: 0.95rem; color: var(--text-dark); margin-bottom: 1.2rem;">Engage with over 30,000 passionate writers, creators, and readers in topic channels.</p>
+                    <a href="/community/" class="btn btn-purple" style="width: 100%;">Enter Community Hub</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- Entertainment & Music Spotlights -->
+<section class="entertainment" style="padding: 4rem 0;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.8rem; flex-wrap: wrap; gap: 1rem;">
+            <h2 class="section-title" style="margin-bottom: 0;">Entertainment &amp; Media</h2>
+            <a href="/entertainment/" style="color: var(--primary-blue); font-weight: 600;">Browse All Entertainment →</a>
+        </div>
+
+        <div class="posts-grid">
+            {ent.map((p) => (
+            <article class="post-card">
+                <div class="post-image">
+                    <img src={img(p, 600)} alt={p.alt} loading="lazy" />
+                </div>
+                <div class="post-content">
+                    <span class="post-category ent">{p.badge || "Entertainment"}</span>
+                    <h3 class="post-title"><a href={`/posts/${p.slug}/`}>{p.title}</a></h3>
+                    <p class="post-excerpt">{p.excerpt}</p>
+                    <div class="post-meta">
+                        <span>{fmtDate(p.publishedAt)}</span>
+                        <a href={`/posts/${p.slug}/`} style="color: var(--primary-blue); font-weight: 600;">Read More →</a>
+                    </div>
+                </div>
+            </article>
+            ))}
+        </div>
+    </div>
+</section>
+
+<!-- Community Showcase Section -->
+<section style="padding: 4rem 0; background: linear-gradient(135deg, var(--light-blue) 0%, var(--surface-bg) 100%); border-top: 1px solid var(--border-color);">
+    <div class="container split-feature-layout">
+        <div>
+            <span class="post-category" style="background: rgba(63, 81, 181, 0.15); color: #3f51b5; margin-bottom: 1rem;">Collaborative Hub</span>
+            <h2 style="font-size: clamp(1.8rem, 3.5vw, 2.4rem); color: var(--dark-blue); margin-bottom: 1.2rem;">Be Part of the Conversation</h2>
+            <p style="font-size: 1.1rem; color: var(--text-dark); margin-bottom: 1.5rem;">Join a community of thought leaders, indie writers, and curious readers sharing perspectives on tomorrow's world.</p>
+            <ul style="list-style: none; margin-bottom: 2rem;">
+                <li style="margin-bottom: 0.8rem; display: flex; align-items: center; gap: 10px; font-size: 1.05rem;"><i class="fas fa-check-circle" style="color: var(--green);"></i> Exclusive member articles &amp; early preview downloads</li>
+                <li style="margin-bottom: 0.8rem; display: flex; align-items: center; gap: 10px; font-size: 1.05rem;"><i class="fas fa-check-circle" style="color: var(--green);"></i> Submit guest editorials and articles for review</li>
+                <li style="display: flex; align-items: center; gap: 10px; font-size: 1.05rem;"><i class="fas fa-check-circle" style="color: var(--green);"></i> Moderated discussion boards across all key topics</li>
+            </ul>
+            <a href="/community/" class="btn">Explore Community</a>
+        </div>
+        <div style="background: var(--card-bg); padding: 2.2rem; border-radius: var(--radius-md); box-shadow: var(--shadow-md); border: 1px solid var(--border-color);">
+            <h3 style="font-size: 1.4rem; color: var(--dark-blue); margin-bottom: 0.5rem;">Send Us a Message</h3>
+            <p style="font-size: 0.95rem; color: var(--text-light); margin-bottom: 1.5rem;">Have a story pitch, question, or feedback for the editors?</p>
+            <form data-contact="home">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" class="form-control" name="name" placeholder="Your Full Name" required="">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" class="form-control" name="email" placeholder="Your Email Address" required="">
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea class="form-control" name="message" placeholder="How can we collaborate?" required="" style="min-height: 90px;"></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Submit Inquiry</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+    
+</BaseLayout>

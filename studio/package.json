@@ -1,0 +1,21 @@
+{
+  "name": "viralson-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "seed": "sanity dataset import ../seed/seed.ndjson production --replace"
+  },
+  "dependencies": {
+    "@sanity/icons": "^3.4.0",
+    "@sanity/ui": "^2.8.9",
+    "@sanity/vision": "^3.65.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sanity": "^3.65.0",
+    "styled-components": "^6.1.13"
+  }
+}

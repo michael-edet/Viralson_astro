@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CategoryPage from "../components/CategoryPage.astro";
+import { getPosts } from "../lib/sanity.js";
+
+const posts = await getPosts("news", 60);
+const topicCounts = posts.reduce((a, p) => ((a[p.topic] = (a[p.topic] || 0) + 1), a), {});
+const pills = [
+    { tag: "all", label: "All News" },
+    { tag: "world", label: "World &amp; Politics" },
+    { tag: "climate", label: "Climate &amp; Nature" },
+    { tag: "business", label: "Business &amp; Markets" },
+    { tag: "science", label: "Science &amp; Health" },
+];
+---
+<BaseLayout title="Latest Global News | Viral Son" description="Stay updated with verified reporting, breaking developments, and insightful geopolitical analysis from around the globe." active="news">
+  <CategoryPage
+    posts={posts}
+    variant="news"
+    hasFeatured={true}
+    header={{ badge: "World Coverage", badgeClass: "news", title: "Latest Global News", intro: "Stay updated with verified reporting, breaking developments, and insightful geopolitical analysis from around the globe." }}
+    pillsId="newsFilterPills"
+    pills={pills}
+    featuredCta="Read Full Story"
+    topicCounts={topicCounts}
+  />
+</BaseLayout>

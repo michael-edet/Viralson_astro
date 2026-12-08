@@ -1,0 +1,20 @@
+{
+  "name": "viralson-astro",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "studio": "cd studio && npm run dev",
+    "seed": "cd studio && npm run seed"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@portabletext/to-html": "^2.0.14",
+    "@sanity/client": "^6.24.1",
+    "@sanity/image-url": "^1.1.0",
+    "astro": "^5.1.0"
+  }
+}

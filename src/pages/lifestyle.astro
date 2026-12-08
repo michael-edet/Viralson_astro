@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CategoryPage from "../components/CategoryPage.astro";
+import { getPosts } from "../lib/sanity.js";
+
+const posts = await getPosts("lifestyle", 60);
+const topicCounts = posts.reduce((a, p) => ((a[p.topic] = (a[p.topic] || 0) + 1), a), {});
+const pills = [
+    { tag: "all", label: "All Lifestyle" },
+    { tag: "productivity", label: "Productivity" },
+    { tag: "mindfulness", label: "Mindfulness &amp; Minimalism" },
+    { tag: "health", label: "Health &amp; Sleep" },
+    { tag: "travel", label: "Travel &amp; Living" },
+];
+---
+<BaseLayout title="Lifestyle & Wellness | Viral Son" description="Curated guides on mindful minimalism, sustainable habits, sleep science, mental resilience, and peak productivity." active="lifestyle">
+  <CategoryPage
+    posts={posts}
+    variant="grid"
+    hasFeatured={true}
+    header={{ badge: "Mindful Living", badgeClass: "life", title: "Lifestyle &amp; Wellness", intro: "Curated guides on mindful minimalism, sustainable habits, sleep science, mental resilience, and peak productivity." }}
+    pillsId="lifeFilterPills"
+    pills={pills}
+    featuredCta="Read Full Guide"
+    topicCounts={topicCounts}
+  />
+</BaseLayout>

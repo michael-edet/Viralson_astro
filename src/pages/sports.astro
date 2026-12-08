@@ -1,0 +1,156 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AdSlot from "../components/AdSlot.astro";
+import { getPosts, getSettings, img, fmtDate, readTime } from "../lib/sanity.js";
+
+const settings = await getSettings();
+const posts = await getPosts("sports", 80);
+const headline = settings?.sportsHeadline || posts[0]?.title || "";
+const tabs = [
+  { id: "football", icon: "fa-futbol", label: "Football", btn: "btn btn-green" },
+  { id: "basketball", icon: "fa-basketball-ball", label: "Basketball", btn: "btn btn-orange" },
+  { id: "tennis", icon: "fa-table-tennis", label: "Tennis", btn: "btn btn-green" },
+  { id: "motorsport", icon: "fa-flag-checkered", label: "Motorsport", btn: "btn btn-green" },
+  { id: "athletics", icon: "fa-running", label: "Athletics", btn: "btn btn-green" },
+];
+// Badge colours are rotated exactly as the original design used them.
+const palette = [
+  "background: rgba(52, 152, 219, 0.15); color: var(--primary-blue);",
+  "background: rgba(230, 126, 34, 0.15); color: #e67e22;",
+  "background: rgba(155, 89, 182, 0.15); color: #9b59b6;",
+  "background: rgba(231, 76, 60, 0.15); color: var(--red);",
+];
+const green = "background: rgba(46, 204, 113, 0.15); color: #27ae60;";
+const spotlight = "<!-- Athlete Spotlight -->\n                    <div class=\"athlete-spotlight\">\n                        <div class=\"athlete-container\">\n                            <div class=\"athlete-image\">\n                                <img src=\"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=80\" alt=\"Daniel Okafor Player of the Month\" loading=\"lazy\">\n                            </div>\n                            <div class=\"athlete-info\">\n                                <h3>Daniel Okafor</h3>\n                                <span class=\"athlete-tag\">Player of the Month</span>\n                                <p class=\"athlete-bio\">With 11 goals in his last eight appearances, Daniel Okafor has become the most feared forward in European football. His blend of clinical positioning, explosive burst, and composure under pressure has electrified the title race.</p>\n                                <div class=\"athlete-stats\">\n                                    <div class=\"stat\">\n                                        <div class=\"stat-value\">24</div>\n                                        <div class=\"stat-label\">Goals</div>\n                                    </div>\n                                    <div class=\"stat\">\n                                        <div class=\"stat-value\">9</div>\n                                        <div class=\"stat-label\">Assists</div>\n                                    </div>\n                                    <div class=\"stat\">\n                                        <div class=\"stat-value\">8.7</div>\n                                        <div class=\"stat-label\">Avg Rating</div>\n                                    </div>\n                                </div>\n                                <a href=\"/posts/united-late-winner/\" class=\"btn btn-green\">Read Player Profile</a>\n                            </div>\n                        </div>\n                    </div>\n\n                    <!-- Upcoming Fixtures -->\n                    <div class=\"fixtures-section\">\n                        <h3 class=\"section-title\">Upcoming Fixtures</h3>\n                        <ul class=\"fixtures-list\">\n                            <li class=\"fixture-item\">\n                                <div class=\"fixture-date\">Sat, July 1</div>\n                                <div class=\"fixture-match\">Northfield United vs Riverside City</div>\n                                <div class=\"fixture-venue\">Northfield Arena, 17:30</div>\n                            </li>\n                            <li class=\"fixture-item\">\n                                <div class=\"fixture-date\">Sun, July 2</div>\n                                <div class=\"fixture-match\">Real Marbella vs Costa del Sol</div>\n                                <div class=\"fixture-venue\">Estadio del Mar, 20:00</div>\n                            </li>\n                            <li class=\"fixture-item\">\n                                <div class=\"fixture-date\">Tue, July 4</div>\n                                <div class=\"fixture-match\">Milano FC vs Torino Athletic</div>\n                                <div class=\"fixture-venue\">San Vittorio, 19:45</div>\n                            </li>\n                        </ul>\n                    </div>\n                ";
+const byTab = (id) => posts.filter((p) => (p.sport || "football") === id);
+---
+<BaseLayout title="Sports & Arena Coverage | Viral Son" description="In-depth sports reporting, post-match breakdowns, tactical analysis, transfer markets, and exclusive athlete profiles across global leagues." active="sports">
+<!-- Sports Editorial Headline Banner -->
+<section class="breaking-news" style="background-color: var(--dark-blue);">
+    <div class="container breaking-container">
+        <div class="breaking-label" style="background: var(--primary-blue); color: var(--white); font-weight: 700;">HEADLINE</div>
+        <div class="breaking-text">
+            <div class="breaking-text-content">{headline}</div>
+        </div>
+    </div>
+</section>
+
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <span class="post-category" style="background: rgba(46, 204, 113, 0.15); color: #27ae60; margin-bottom: 0.8rem;">World Athletics &amp; Stadiums</span>
+        <h1>Sports &amp; Arena Coverage</h1>
+        <p>In-depth sports reporting, post-match breakdowns, tactical analysis, transfer markets, and exclusive athlete profiles across global leagues.</p>
+    </div>
+</section>
+
+<!-- Sports Main Content -->
+<section class="sports-content" style="padding-bottom: 3rem;">
+    <div class="container">
+        <!-- Sports Navigation Tabs -->
+        <div class="sports-tabs" id="sportsTabs">
+            {tabs.map((t, i) => (<div class={`tab${i === 0 ? " active" : ""}`} data-tab={t.id}><i class={`fas ${t.icon}`} style="margin-right: 6px;"></i> {t.label}</div>))}
+        </div>
+
+        <div class="news-container">
+            <div class="news-main">
+                {tabs.map((t, i) => {
+                  const list = byTab(t.id);
+                  const lead = list[0];
+                  const grid = list.slice(1, 7);
+                  return (
+                  <div class={`tab-content${i === 0 ? " active" : ""}`} id={`tab-${t.id}`} style={i === 0 ? "" : "display: none;"}>
+                    {lead ? (
+                    <article class="news-card featured" style="margin-bottom: 2.5rem;">
+                        <div class="news-image"><img src={img(lead, 1200)} alt={lead.alt} loading="lazy" /></div>
+                        <div class="news-content">
+                            <span class="post-category" style={i === 1 ? palette[1] : green}>{lead.badge}</span>
+                            <h2 class="news-title"><a href={`/posts/${lead.slug}/`}>{lead.title}</a></h2>
+                            <p class="news-date">{[fmtDate(lead.publishedAt), lead.author ? `By ${lead.author}` : "", readTime(lead)].filter(Boolean).join(" • ")}</p>
+                            <p style="color: var(--text-light); margin-bottom: 1.2rem;">{lead.excerpt}</p>
+                            <a href={`/posts/${lead.slug}/`} class={t.btn}>Read Full Story</a>
+                        </div>
+                    </article>
+                    ) : (
+                    <div style="text-align: center; padding: 3rem 1.5rem; background: var(--card-bg); border-radius: var(--radius-md); border: 1px dashed var(--border-color);">
+                        <h4 style="font-size: 1.25rem; color: var(--text-dark); margin-bottom: 0.4rem;">No {t.label} stories yet</h4>
+                        <p style="color: var(--text-light); font-size: 0.92rem;">Check back soon for fresh coverage.</p>
+                    </div>
+                    )}
+
+                    {grid.length > 0 && (
+                    <div class="sports-grid">
+                        {grid.map((p, n) => (
+                        <div class="news-card">
+                            <div class="news-image" style="height: 170px;"><img src={img(p, 800)} alt={p.alt} loading="lazy" /></div>
+                            <div class="news-content" style="padding: 1.2rem;">
+                                <span class="post-category" style={palette[n % palette.length]}>{p.badge}</span>
+                                <h3 style="font-size: 1.15rem; margin-bottom: 0.4rem;"><a href={`/posts/${p.slug}/`}>{p.title}</a></h3>
+                                <p class="news-date">{fmtDate(p.publishedAt)}{p.readTime ? ` • ${readTime(p)}` : ""}</p>
+                            </div>
+                        </div>
+                        ))}
+                    </div>
+                    )}
+
+                    {t.id === "football" && (<Fragment set:html={spotlight} />)}
+                  </div>
+                  );
+                })}
+            </div>
+
+            <!-- Sports Sidebar -->
+            <aside class="news-sidebar">
+                <AdSlot type="sidebar" />
+            </aside>
+        </div>
+    </div>
+</section>
+
+<script is:inline>
+    (function() {
+        const tabs = document.querySelectorAll('.sports-tabs .tab');
+        const contents = document.querySelectorAll('.news-main .tab-content');
+
+        function switchTab(tabId) {
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-tab') === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            contents.forEach(content => {
+                if (content.id === `tab-${tabId}`) {
+                    content.style.display = 'block';
+                    content.classList.add('active');
+                } else {
+                    content.style.display = 'none';
+                    content.classList.remove('active');
+                }
+            });
+
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', tabId);
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+
+        // Check for URL query param e.g. ?tab=motorsport
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialTab = urlParams.get('tab');
+        if (initialTab && document.getElementById(`tab-${initialTab}`)) {
+            switchTab(initialTab);
+        }
+    })();
+</script>
+</BaseLayout>

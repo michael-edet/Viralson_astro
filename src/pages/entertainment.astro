@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CategoryPage from "../components/CategoryPage.astro";
+import { getPosts } from "../lib/sanity.js";
+
+const posts = await getPosts("entertainment", 60);
+const topicCounts = posts.reduce((a, p) => ((a[p.topic] = (a[p.topic] || 0) + 1), a), {});
+const pills = [
+    { tag: "all", label: "All Entertainment" },
+    { tag: "festivals", label: "Music Festivals" },
+    { tag: "music", label: "Music Releases" },
+    { tag: "movies", label: "Movies &amp; TV" },
+    { tag: "interviews", label: "Interviews" },
+];
+---
+<BaseLayout title="Entertainment & Music | Viral Son" description="Your gateway to festival lineups, exclusive audio premieres, album reviews, streaming hits, and celebrity features." active="entertainment">
+  <CategoryPage
+    posts={posts}
+    variant="grid"
+    hasFeatured={false}
+    header={{ badge: "Pop Culture &amp; Arts", badgeClass: "ent", title: "Entertainment &amp; Music", intro: "Your gateway to festival lineups, exclusive audio premieres, album reviews, streaming hits, and celebrity features." }}
+    pillsId="entFilterPills"
+    pills={pills}
+    featuredCta="Read More"
+    topicCounts={topicCounts}
+  />
+</BaseLayout>
